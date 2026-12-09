@@ -1,0 +1,90 @@
+import 'package:clima_app/models/city.dart';
+import 'package:clima_app/services/weather_service.dart';
+import 'package:material_ui/material_ui.dart';
+
+// Pantalla de inicio: formulario para buscar una ciudad.
+class HomeScreen extends StatefulWidget {
+  const HomeScreen({super.key});
+
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  final _formKey = GlobalKey<FormState>(); // Permite validar el formulario.
+  final _cityController = TextEditingController(); // Guarda lo que escribe el usuario.
+  final _service = WeatherService();
+
+  List<City> _cities = [];
+
+  @override
+  void dispose() {
+    _cityController.dispose();
+    super.dispose();
+  }
+
+  // Reglas de validación del campo de búsqueda.
+  String? _validateCity(String? value) {
+    if (value == null || value.trim().isEmpty) {
+      return 'Escribe el nombre de una ciudad';
+    }
+    if (value.trim().length < 3) {
+      return 'Escribe al menos 3 letras';
+    }
+    return null; // null significa que el texto es válido.
+  }
+
+  Future<void> _search() async {
+    // Si alguna regla no se cumple, se muestra el mensaje y no se busca.
+    if (!_formKey.currentState!.validate()) {
+      return;
+    }
+
+    final cities = await _service.searchCities(_cityController.text.trim());
+
+    setState(() {
+      _cities = cities;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Clima por ciudad'),
+      ),
+      body: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          children: [
+            Form(
+              key: _formKey,
+              child: TextFormField(
+                controller: _cityController,
+                decoration: const InputDecoration(
+                  labelText: 'Ciudad',
+                  hintText: 'Ej: Guayaquil',
+                  prefixIcon: Icon(Icons.location_city),
+                  border: OutlineInputBorder(),
+                ),
+                validator: _validateCity,
+                onFieldSubmitted: (_) => _search(),
+              ),
+            ),
+            const SizedBox(height: 12),
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton.icon(
+                onPressed: _search,
+                icon: const Icon(Icons.search),
+                label: const Text('Buscar'),
+              ),
+            ),
+            const SizedBox(height: 16),
+            Text('Ciudades encontradas: ${_cities.length}'),
+          ],
+        ),
+      ),
+    );
+  }
+}
