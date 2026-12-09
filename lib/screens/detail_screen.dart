@@ -24,6 +24,13 @@ class _DetailScreenState extends State<DetailScreen> {
     _forecast = _service.getForecast(widget.city);
   }
 
+  // Vuelve a pedir el pronóstico cuando el usuario toca "Reintentar".
+  void _retry() {
+    setState(() {
+      _forecast = _service.getForecast(widget.city);
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -36,6 +43,25 @@ class _DetailScreenState extends State<DetailScreen> {
           // Mientras llega la respuesta se muestra el indicador de carga.
           if (snapshot.connectionState == ConnectionState.waiting) {
             return const Center(child: CircularProgressIndicator());
+          }
+
+          // Si falla la conexión se muestra un mensaje y el botón para reintentar.
+          if (snapshot.hasError) {
+            return Center(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(Icons.cloud_off, size: 48),
+                  const SizedBox(height: 8),
+                  const Text('No se pudo cargar el pronóstico. Revisa tu conexión.'),
+                  const SizedBox(height: 8),
+                  ElevatedButton(
+                    onPressed: _retry,
+                    child: const Text('Reintentar'),
+                  ),
+                ],
+              ),
+            );
           }
 
           final forecast = snapshot.data!;

@@ -18,6 +18,8 @@ class _HomeScreenState extends State<HomeScreen> {
   final _service = WeatherService();
 
   List<City> _cities = [];
+  bool _loading = false; // true mientras se espera la respuesta de la API.
+  String? _error; // Mensaje que se muestra si la búsqueda falla.
 
   @override
   void dispose() {
@@ -42,10 +44,26 @@ class _HomeScreenState extends State<HomeScreen> {
       return;
     }
 
-    final cities = await _service.searchCities(_cityController.text.trim());
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
+
+    // try/catch atrapa el error si no hay internet o la API no responde.
+    try {
+      final cities = await _service.searchCities(_cityController.text.trim());
+      setState(() {
+        _cities = cities;
+      });
+    } catch (e) {
+      setState(() {
+        _cities = [];
+        _error = 'No se pudo buscar. Revisa tu conexión.';
+      });
+    }
 
     setState(() {
-      _cities = cities;
+      _loading = false;
     });
   }
 
@@ -77,12 +95,23 @@ class _HomeScreenState extends State<HomeScreen> {
             SizedBox(
               width: double.infinity,
               child: ElevatedButton.icon(
-                onPressed: _search,
+                onPressed: _loading ? null : _search, // Se desactiva mientras busca.
                 icon: const Icon(Icons.search),
                 label: const Text('Buscar'),
               ),
             ),
             const SizedBox(height: 16),
+            if (_loading) const CircularProgressIndicator(),
+            if (_error != null)
+              Column(
+                children: [
+                  Text(_error!, style: const TextStyle(color: Colors.red)),
+                  TextButton(
+                    onPressed: _search,
+                    child: const Text('Reintentar'),
+                  ),
+                ],
+              ),
             Text('Ciudades encontradas: ${_cities.length}'),
             const SizedBox(height: 8),
             // Expanded le da a la lista el espacio que queda en la pantalla.
