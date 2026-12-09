@@ -4,8 +4,9 @@ import 'package:material_ui/material_ui.dart';
 // Tarjeta reutilizable que muestra los datos de una ciudad.
 class CityCard extends StatelessWidget {
   final City city;
+  final VoidCallback onTap; // Acción al tocar la tarjeta.
 
-  const CityCard({super.key, required this.city});
+  const CityCard({super.key, required this.city, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -20,6 +21,7 @@ class CityCard extends StatelessWidget {
         ),
         isThreeLine: true,
         trailing: const Icon(Icons.chevron_right),
+        onTap: onTap,
       ),
     );
   }

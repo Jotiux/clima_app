@@ -1,4 +1,5 @@
 import 'package:clima_app/models/city.dart';
+import 'package:clima_app/screens/detail_screen.dart';
 import 'package:clima_app/services/weather_service.dart';
 import 'package:clima_app/widgets/city_card.dart';
 import 'package:material_ui/material_ui.dart';
@@ -90,7 +91,18 @@ class _HomeScreenState extends State<HomeScreen> {
                 itemCount: _cities.length,
                 itemBuilder: (context, index) {
                   final city = _cities[index];
-                  return CityCard(city: city);
+                  return CityCard(
+                    city: city,
+                    onTap: () {
+                      // Abre la pantalla de detalle y le pasa la ciudad elegida.
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => DetailScreen(city: city),
+                        ),
+                      );
+                    },
+                  );
                 },
               ),
             ),
