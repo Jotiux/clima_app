@@ -1,5 +1,6 @@
 import 'package:clima_app/models/city.dart';
 import 'package:clima_app/services/weather_service.dart';
+import 'package:clima_app/widgets/city_card.dart';
 import 'package:material_ui/material_ui.dart';
 
 // Pantalla de inicio: formulario para buscar una ciudad.
@@ -82,6 +83,17 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
             const SizedBox(height: 16),
             Text('Ciudades encontradas: ${_cities.length}'),
+            const SizedBox(height: 8),
+            // Expanded le da a la lista el espacio que queda en la pantalla.
+            Expanded(
+              child: ListView.builder(
+                itemCount: _cities.length,
+                itemBuilder: (context, index) {
+                  final city = _cities[index];
+                  return CityCard(city: city);
+                },
+              ),
+            ),
           ],
         ),
       ),
