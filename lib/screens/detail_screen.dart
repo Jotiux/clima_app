@@ -1,5 +1,6 @@
 import 'package:clima_app/models/city.dart';
 import 'package:clima_app/models/forecast.dart';
+import 'package:clima_app/services/favorites_service.dart';
 import 'package:clima_app/services/weather_service.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -15,13 +16,53 @@ class DetailScreen extends StatefulWidget {
 
 class _DetailScreenState extends State<DetailScreen> {
   final _service = WeatherService();
+  final _favoritesService = FavoritesService();
   Future<Forecast>? _forecast; // Empieza en null hasta que se pide el pronóstico.
+  List<City> _favorites = [];
 
   @override
   void initState() {
     super.initState();
     // initState se ejecuta una sola vez, al abrir la pantalla.
     _forecast = _service.getForecast(widget.city);
+    _loadFavorites();
+  }
+
+  Future<void> _loadFavorites() async {
+    final favorites = await _favoritesService.getFavorites();
+    if (!mounted) return;
+    setState(() {
+      _favorites = favorites;
+    });
+  }
+
+  // Dos ciudades son la misma si tienen las mismas coordenadas.
+  bool _isFavorite() {
+    return _favorites.any((c) =>
+        c.latitude == widget.city.latitude &&
+        c.longitude == widget.city.longitude);
+  }
+
+  // Agrega o quita la ciudad de favoritos y guarda el cambio.
+  Future<void> _toggleFavorite() async {
+    final wasFavorite = _isFavorite();
+    setState(() {
+      if (wasFavorite) {
+        _favorites.removeWhere((c) =>
+            c.latitude == widget.city.latitude &&
+            c.longitude == widget.city.longitude);
+      } else {
+        _favorites.add(widget.city);
+      }
+    });
+    await _favoritesService.saveFavorites(_favorites);
+
+    if (!mounted) return; // La pantalla pudo cerrarse mientras se guardaba.
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(wasFavorite ? 'Quitada de favoritos' : 'Agregada a favoritos'),
+      ),
+    );
   }
 
   // Vuelve a pedir el pronóstico cuando el usuario toca "Reintentar".
@@ -36,6 +77,12 @@ class _DetailScreenState extends State<DetailScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text(widget.city.name),
+        actions: [
+          IconButton(
+            onPressed: _toggleFavorite,
+            icon: Icon(_isFavorite() ? Icons.star : Icons.star_border),
+          ),
+        ],
       ),
       body: FutureBuilder<Forecast>(
         future: _forecast,
