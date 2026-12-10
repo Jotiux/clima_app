@@ -1,4 +1,5 @@
 import 'package:clima_app/screens/home_screen.dart';
+import 'package:clima_app/services/theme_service.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
@@ -13,12 +14,29 @@ class MyApp extends StatefulWidget {
 }
 
 class _MyAppState extends State<MyApp> {
+  final _themeService = ThemeService();
   bool _darkMode = false; // true cuando el usuario elige el tema oscuro.
+
+  @override
+  void initState() {
+    super.initState();
+    _loadTheme();
+  }
+
+  // Lee el tema guardado la última vez que se usó la app.
+  Future<void> _loadTheme() async {
+    final darkMode = await _themeService.getDarkMode();
+    if (!mounted) return;
+    setState(() {
+      _darkMode = darkMode;
+    });
+  }
 
   void _changeTheme(bool value) {
     setState(() {
       _darkMode = value;
     });
+    _themeService.saveDarkMode(value); // Guarda la elección.
   }
 
   @override
