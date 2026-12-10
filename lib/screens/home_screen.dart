@@ -7,7 +7,14 @@ import 'package:material_ui/material_ui.dart';
 
 // Pantalla de inicio: formulario para buscar una ciudad.
 class HomeScreen extends StatefulWidget {
-  const HomeScreen({super.key});
+  const HomeScreen({
+    super.key,
+    required this.darkMode,
+    required this.onThemeChanged,
+  });
+
+  final bool darkMode; // Tema actual que llega desde main.dart.
+  final ValueChanged<bool> onThemeChanged; // Avisa a main.dart el nuevo tema.
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -74,6 +81,12 @@ class _HomeScreenState extends State<HomeScreen> {
       appBar: AppBar(
         title: const Text('Clima por ciudad'),
         actions: [
+          // Interruptor para cambiar entre tema claro y oscuro.
+          const Icon(Icons.dark_mode),
+          Switch(
+            value: widget.darkMode,
+            onChanged: widget.onThemeChanged,
+          ),
           // Botón para abrir la pantalla de favoritos.
           IconButton(
             icon: const Icon(Icons.star),
