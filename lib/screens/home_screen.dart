@@ -1,5 +1,6 @@
 import 'package:clima_app/models/city.dart';
 import 'package:clima_app/screens/detail_screen.dart';
+import 'package:clima_app/screens/favorites_screen.dart';
 import 'package:clima_app/services/weather_service.dart';
 import 'package:clima_app/widgets/city_card.dart';
 import 'package:material_ui/material_ui.dart';
@@ -72,6 +73,20 @@ class _HomeScreenState extends State<HomeScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Clima por ciudad'),
+        actions: [
+          // Botón para abrir la pantalla de favoritos.
+          IconButton(
+            icon: const Icon(Icons.star),
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => const FavoritesScreen(),
+                ),
+              );
+            },
+          ),
+        ],
       ),
       body: Padding(
         padding: const EdgeInsets.all(16),
