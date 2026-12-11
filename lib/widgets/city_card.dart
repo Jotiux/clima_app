@@ -10,18 +10,31 @@ class CityCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      child: ListTile(
-        leading: const Icon(Icons.location_on, color: Colors.lightBlue),
-        title: Text(city.name),
-        subtitle: Text(
-          '${city.country}\n'
-          'Lat: ${city.latitude.toStringAsFixed(2)}  '
-          'Lon: ${city.longitude.toStringAsFixed(2)}',
+    final accessibilityLabel =
+        '${city.name}, ${city.country}. '
+        'Latitud ${city.latitude.toStringAsFixed(2)}, '
+        'longitud ${city.longitude.toStringAsFixed(2)}. '
+        'Doble toque para consultar el pronóstico.';
+
+    return Semantics(
+      button: true,
+      label: accessibilityLabel,
+      onTap: onTap,
+      child: ExcludeSemantics(
+        child: Card(
+          child: ListTile(
+            leading: const Icon(Icons.location_on, color: Colors.lightBlue),
+            title: Text(city.name),
+            subtitle: Text(
+              '${city.country}\n'
+              'Lat: ${city.latitude.toStringAsFixed(2)}  '
+              'Lon: ${city.longitude.toStringAsFixed(2)}',
+            ),
+            isThreeLine: true,
+            trailing: const Icon(Icons.chevron_right),
+            onTap: onTap,
+          ),
         ),
-        isThreeLine: true,
-        trailing: const Icon(Icons.chevron_right),
-        onTap: onTap,
       ),
     );
   }
