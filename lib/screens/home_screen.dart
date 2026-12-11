@@ -13,21 +13,21 @@ class HomeScreen extends StatefulWidget {
     required this.onThemeChanged,
   });
 
-  final bool darkMode; // Tema actual que llega desde main.dart.
-  final ValueChanged<bool> onThemeChanged; // Avisa a main.dart el nuevo tema.
+  final bool darkMode;
+  final ValueChanged<bool> onThemeChanged;
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  final _formKey = GlobalKey<FormState>(); // Permite validar el formulario.
-  final _cityController = TextEditingController(); // Guarda lo que escribe el usuario.
+  final _formKey = GlobalKey<FormState>();
+  final _cityController = TextEditingController();
   final _service = WeatherService();
 
   List<City> _cities = [];
-  bool _loading = false; // true mientras se espera la respuesta de la API.
-  String? _error; // Mensaje que se muestra si la búsqueda falla.
+  bool _loading = false;
+  String? _error;
 
   @override
   void dispose() {
@@ -35,7 +35,6 @@ class _HomeScreenState extends State<HomeScreen> {
     super.dispose();
   }
 
-  // Reglas de validación del campo de búsqueda.
   String? _validateCity(String? value) {
     if (value == null || value.trim().isEmpty) {
       return 'Escribe el nombre de una ciudad';
@@ -43,11 +42,10 @@ class _HomeScreenState extends State<HomeScreen> {
     if (value.trim().length < 3) {
       return 'Escribe al menos 3 letras';
     }
-    return null; // null significa que el texto es válido.
+    return null;
   }
 
   Future<void> _search() async {
-    // Si alguna regla no se cumple, se muestra el mensaje y no se busca.
     if (!_formKey.currentState!.validate()) {
       return;
     }
@@ -57,18 +55,23 @@ class _HomeScreenState extends State<HomeScreen> {
       _error = null;
     });
 
-    // try/catch atrapa el error si no hay internet o la API no responde.
     try {
       final cities = await _service.searchCities(_cityController.text.trim());
+      if (!mounted) return;
+
       setState(() {
         _cities = cities;
       });
     } catch (e) {
+      if (!mounted) return;
+
       setState(() {
         _cities = [];
-        _error = 'No se pudo buscar. Revisa tu conexión.';
+        _error = 'No se pudo buscar. Revisa tu conexiÃƒÂ³n.';
       });
     }
+
+    if (!mounted) return;
 
     setState(() {
       _loading = false;
@@ -81,21 +84,31 @@ class _HomeScreenState extends State<HomeScreen> {
       appBar: AppBar(
         title: const Text('Clima por ciudad'),
         actions: [
-          // Interruptor para cambiar entre tema claro y oscuro.
-          const Icon(Icons.dark_mode),
-          Switch(
-            value: widget.darkMode,
-            onChanged: widget.onThemeChanged,
+          // Interruptor accesible para cambiar el tema.
+          MergeSemantics(
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(Icons.dark_mode),
+                Semantics(
+                  label: 'Activar tema oscuro',
+                  child: Switch(
+                    value: widget.darkMode,
+                    onChanged: widget.onThemeChanged,
+                  ),
+                ),
+              ],
+            ),
           ),
-          // Botón para abrir la pantalla de favoritos.
+
+          // BotÃƒÂ³n para abrir la pantalla de favoritos.
           IconButton(
+            tooltip: 'Mis ciudades favoritas',
             icon: const Icon(Icons.star),
             onPressed: () {
               Navigator.push(
                 context,
-                MaterialPageRoute(
-                  builder: (_) => const FavoritesScreen(),
-                ),
+                MaterialPageRoute(builder: (_) => const FavoritesScreen()),
               );
             },
           ),
@@ -109,9 +122,11 @@ class _HomeScreenState extends State<HomeScreen> {
               key: _formKey,
               child: TextFormField(
                 controller: _cityController,
+                textInputAction: TextInputAction.search,
                 decoration: const InputDecoration(
                   labelText: 'Ciudad',
                   hintText: 'Ej: Guayaquil',
+                  helperText: 'Escribe al menos 3 letras',
                   prefixIcon: Icon(Icons.location_city),
                   border: OutlineInputBorder(),
                 ),
@@ -120,38 +135,57 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ),
             const SizedBox(height: 12),
+
             SizedBox(
               width: double.infinity,
               child: ElevatedButton.icon(
-                onPressed: _loading ? null : _search, // Se desactiva mientras busca.
+                onPressed: _loading ? null : _search,
                 icon: const Icon(Icons.search),
-                label: const Text('Buscar'),
+                label: const Text('Buscar', style: TextStyle(fontSize: 16)),
               ),
             ),
             const SizedBox(height: 16),
-            if (_loading) const CircularProgressIndicator(),
+
+            if (_loading)
+              Semantics(
+                label: 'Buscando ciudades, espera un momento',
+                liveRegion: true,
+                child: CircularProgressIndicator(),
+              ),
+
             if (_error != null)
               Column(
                 children: [
-                  Text(_error!, style: const TextStyle(color: Colors.red)),
+                  Semantics(
+                    liveRegion: true,
+                    child: Text(
+                      _error!,
+                      style: const TextStyle(color: Colors.red),
+                    ),
+                  ),
                   TextButton(
-                    onPressed: _search,
+                    onPressed: _loading ? null : _search,
                     child: const Text('Reintentar'),
                   ),
                 ],
               ),
-            Text('Ciudades encontradas: ${_cities.length}'),
+
+            Semantics(
+              liveRegion: true,
+              child: Text('Ciudades encontradas: ${_cities.length}'),
+            ),
+
             const SizedBox(height: 8),
-            // Expanded le da a la lista el espacio que queda en la pantalla.
+
             Expanded(
               child: ListView.builder(
                 itemCount: _cities.length,
                 itemBuilder: (context, index) {
                   final city = _cities[index];
+
                   return CityCard(
                     city: city,
                     onTap: () {
-                      // Abre la pantalla de detalle y le pasa la ciudad elegida.
                       Navigator.push(
                         context,
                         MaterialPageRoute(
