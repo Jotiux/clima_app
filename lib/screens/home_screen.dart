@@ -67,7 +67,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
       setState(() {
         _cities = [];
-        _error = 'No se pudo buscar. Revisa tu conexiÃƒÂ³n.';
+        _error = 'No se pudo buscar. Revisa tu conexión.';
       });
     }
 
@@ -101,7 +101,7 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
           ),
 
-          // BotÃƒÂ³n para abrir la pantalla de favoritos.
+          // Botón para abrir la pantalla de favoritos.
           IconButton(
             tooltip: 'Mis ciudades favoritas',
             icon: const Icon(Icons.star),
@@ -160,7 +160,9 @@ class _HomeScreenState extends State<HomeScreen> {
                     liveRegion: true,
                     child: Text(
                       _error!,
-                      style: const TextStyle(color: Colors.red),
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.error,
+                      ),
                     ),
                   ),
                   TextButton(
