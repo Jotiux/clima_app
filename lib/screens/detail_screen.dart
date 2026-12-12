@@ -74,11 +74,24 @@ class _DetailScreenState extends State<DetailScreen> {
     );
   }
 
+  // Actualiza el pronóstico al deslizar la pantalla hacia abajo.
+  Future<void> _refreshForecast() async {
+    final request = _service.getForecast(widget.city);
+
+    setState(() {
+      _forecast = request;
+    });
+
+    try {
+      await request;
+    } catch (_) {
+      // FutureBuilder mostrará el mensaje de error.
+    }
+  }
+
   // Vuelve a pedir el pronóstico cuando el usuario toca "Reintentar".
   void _retry() {
-    setState(() {
-      _forecast = _service.getForecast(widget.city);
-    });
+    _refreshForecast();
   }
 
   @override
@@ -109,33 +122,55 @@ class _DetailScreenState extends State<DetailScreen> {
         builder: (context, snapshot) {
           // Mientras llega la respuesta se muestra el indicador de carga.
           if (snapshot.connectionState == ConnectionState.waiting) {
-            return Center(
-              child: Semantics(
-                label: 'Cargando el pronóstico del clima',
-                liveRegion: true,
-                child: CircularProgressIndicator(),
+            return RefreshIndicator(
+              onRefresh: _refreshForecast,
+              child: ListView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                children: [
+                  SizedBox(
+                    height: 400,
+                    child: Center(
+                      child: Semantics(
+                        label: 'Cargando el pronóstico del clima',
+                        liveRegion: true,
+                        child: CircularProgressIndicator(),
+                      ),
+                    ),
+                  ),
+                ],
               ),
             );
           }
 
           // Si falla la conexión se muestra un mensaje y el botón para reintentar.
           if (snapshot.hasError) {
-            return Center(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
+            return RefreshIndicator(
+              onRefresh: _refreshForecast,
+              child: ListView(
+                physics: const AlwaysScrollableScrollPhysics(),
                 children: [
-                  const Icon(Icons.cloud_off, size: 48),
-                  const SizedBox(height: 8),
-                  Semantics(
-                    liveRegion: true,
-                    child: Text(
-                      'No se pudo cargar el pronóstico. Revisa tu conexión.',
+                  SizedBox(
+                    height: 400,
+                    child: Center(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(Icons.cloud_off, size: 48),
+                          const SizedBox(height: 8),
+                          Semantics(
+                            liveRegion: true,
+                            child: Text(
+                              'No se pudo cargar el pronóstico. Revisa tu conexión.',
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          ElevatedButton(
+                            onPressed: _retry,
+                            child: const Text('Reintentar'),
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 8),
-                  ElevatedButton(
-                    onPressed: _retry,
-                    child: const Text('Reintentar'),
                   ),
                 ],
               ),
@@ -144,9 +179,12 @@ class _DetailScreenState extends State<DetailScreen> {
 
           final forecast = snapshot.data!;
 
-          return Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(
+          // Pantalla con actualización Pull-to-refresh.
+          return RefreshIndicator(
+            onRefresh: _refreshForecast,
+            child: ListView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: const EdgeInsets.all(16),
               children: [
                 Card(
                   child: Semantics(
@@ -178,29 +216,22 @@ class _DetailScreenState extends State<DetailScreen> {
                   ),
                 ),
                 const SizedBox(height: 8),
-                Expanded(
-                  child: ListView.builder(
-                    itemCount: forecast.days.length,
-                    itemBuilder: (context, index) {
-                      final day = forecast.days[index];
-
-                      return Semantics(
-                        label:
-                            '${day.date}. Temperatura mínima ${day.min} grados. '
-                            'Temperatura máxima ${day.max} grados.',
-                        child: ExcludeSemantics(
-                          child: Card(
-                            child: ListTile(
-                              leading: const Icon(Icons.calendar_today),
-                              title: Text(day.date),
-                              trailing: Text('${day.min}°C / ${day.max}°C'),
-                            ),
-                          ),
+                ...forecast.days.map((day) {
+                  return Semantics(
+                    label:
+                        '${day.date}. Temperatura mínima ${day.min} grados. '
+                        'Temperatura máxima ${day.max} grados.',
+                    child: ExcludeSemantics(
+                      child: Card(
+                        child: ListTile(
+                          leading: const Icon(Icons.calendar_today),
+                          title: Text(day.date),
+                          trailing: Text('${day.min}°C / ${day.max}°C'),
                         ),
-                      );
-                    },
-                  ),
-                ),
+                      ),
+                    ),
+                  );
+                }),
               ],
             ),
           );
