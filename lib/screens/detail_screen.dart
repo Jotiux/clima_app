@@ -1,4 +1,3 @@
-
 import 'package:clima_app/models/city.dart';
 import 'package:clima_app/models/forecast.dart';
 import 'package:clima_app/services/favorites_service.dart';
@@ -18,7 +17,6 @@ class DetailScreen extends StatefulWidget {
 class _DetailScreenState extends State<DetailScreen> {
   final _service = WeatherService();
   final _favoritesService = FavoritesService();
-
   Future<Forecast>? _forecast;
   List<City> _favorites = [];
 
@@ -31,7 +29,6 @@ class _DetailScreenState extends State<DetailScreen> {
 
   Future<void> _loadFavorites() async {
     final favorites = await _favoritesService.getFavorites();
-
     if (!mounted) return;
 
     setState(() {
@@ -39,20 +36,26 @@ class _DetailScreenState extends State<DetailScreen> {
     });
   }
 
+  // Dos ciudades son la misma si tienen las mismas coordenadas.
   bool _isFavorite() {
-    return _favorites.any((c) =>
-        c.latitude == widget.city.latitude &&
-        c.longitude == widget.city.longitude);
+    return _favorites.any(
+      (c) =>
+          c.latitude == widget.city.latitude &&
+          c.longitude == widget.city.longitude,
+    );
   }
 
+  // Agrega o quita la ciudad de favoritos y guarda el cambio.
   Future<void> _toggleFavorite() async {
     final wasFavorite = _isFavorite();
 
     setState(() {
       if (wasFavorite) {
-        _favorites.removeWhere((c) =>
-            c.latitude == widget.city.latitude &&
-            c.longitude == widget.city.longitude);
+        _favorites.removeWhere(
+          (c) =>
+              c.latitude == widget.city.latitude &&
+              c.longitude == widget.city.longitude,
+        );
       } else {
         _favorites.add(widget.city);
       }
@@ -65,9 +68,7 @@ class _DetailScreenState extends State<DetailScreen> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(
-          wasFavorite
-              ? 'Quitada de favoritos'
-              : 'Agregada a favoritos',
+          wasFavorite ? 'Quitada de favoritos' : 'Agregada a favoritos',
         ),
       ),
     );
@@ -88,20 +89,30 @@ class _DetailScreenState extends State<DetailScreen> {
     }
   }
 
+  // Vuelve a pedir el pronóstico cuando el usuario toca "Reintentar".
   void _retry() {
     _refreshForecast();
   }
 
   @override
   Widget build(BuildContext context) {
+    final isFavorite = _isFavorite();
+
     return Scaffold(
       appBar: AppBar(
         title: Text(widget.city.name),
         actions: [
-          IconButton(
-            onPressed: _toggleFavorite,
-            icon: Icon(
-              _isFavorite() ? Icons.star : Icons.star_border,
+          Semantics(
+            button: true,
+            label: isFavorite
+                ? 'Quitar ${widget.city.name} de favoritos'
+                : 'Agregar ${widget.city.name} a favoritos',
+            child: IconButton(
+              tooltip: isFavorite
+                  ? 'Quitar de favoritos'
+                  : 'Agregar a favoritos',
+              onPressed: _toggleFavorite,
+              icon: Icon(isFavorite ? Icons.star : Icons.star_border),
             ),
           ),
         ],
@@ -109,17 +120,21 @@ class _DetailScreenState extends State<DetailScreen> {
       body: FutureBuilder<Forecast>(
         future: _forecast,
         builder: (context, snapshot) {
-          // Mientras carga el pronóstico.
+          // Mientras llega la respuesta se muestra el indicador de carga.
           if (snapshot.connectionState == ConnectionState.waiting) {
             return RefreshIndicator(
               onRefresh: _refreshForecast,
               child: ListView(
                 physics: const AlwaysScrollableScrollPhysics(),
-                children: const [
+                children: [
                   SizedBox(
                     height: 400,
                     child: Center(
-                      child: CircularProgressIndicator(),
+                      child: Semantics(
+                        label: 'Cargando el pronóstico del clima',
+                        liveRegion: true,
+                        child: CircularProgressIndicator(),
+                      ),
                     ),
                   ),
                 ],
@@ -127,7 +142,7 @@ class _DetailScreenState extends State<DetailScreen> {
             );
           }
 
-          // Cuando ocurre un error.
+          // Si falla la conexión se muestra un mensaje y el botón para reintentar.
           if (snapshot.hasError) {
             return RefreshIndicator(
               onRefresh: _refreshForecast,
@@ -142,9 +157,11 @@ class _DetailScreenState extends State<DetailScreen> {
                         children: [
                           const Icon(Icons.cloud_off, size: 48),
                           const SizedBox(height: 8),
-                          const Text(
-                            'No se pudo cargar el pronóstico. '
-                            'Revisa tu conexión.',
+                          Semantics(
+                            liveRegion: true,
+                            child: Text(
+                              'No se pudo cargar el pronóstico. Revisa tu conexión.',
+                            ),
                           ),
                           const SizedBox(height: 8),
                           ElevatedButton(
@@ -170,37 +187,48 @@ class _DetailScreenState extends State<DetailScreen> {
               padding: const EdgeInsets.all(16),
               children: [
                 Card(
-                  child: ListTile(
-                    leading: const Icon(
-                      Icons.thermostat,
-                      size: 40,
-                    ),
-                    title: Text(
-                      '${forecast.current.temperature} °C',
-                      style: const TextStyle(fontSize: 28),
-                    ),
-                    subtitle: Text(
-                      '${widget.city.country} · '
-                      'Viento: ${forecast.current.windSpeed} km/h',
+                  child: Semantics(
+                    label:
+                        'Temperatura actual: ${forecast.current.temperature} grados Celsius. '
+                        'Ciudad: ${widget.city.name}, ${widget.city.country}. '
+                        'Velocidad del viento: ${forecast.current.windSpeed} kilómetros por hora.',
+                    child: ExcludeSemantics(
+                      child: ListTile(
+                        leading: const Icon(Icons.thermostat, size: 40),
+                        title: Text(
+                          '${forecast.current.temperature} °C',
+                          style: const TextStyle(fontSize: 28),
+                        ),
+                        subtitle: Text(
+                          '${widget.city.country} . '
+                          'Viento: ${forecast.current.windSpeed} km/h',
+                        ),
+                      ),
                     ),
                   ),
                 ),
                 const SizedBox(height: 12),
-                const Text(
-                  'Pronóstico de 7 días',
-                  style: TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
+                Semantics(
+                  header: true,
+                  child: Text(
+                    'Pronóstico de 7 días',
+                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                   ),
                 ),
                 const SizedBox(height: 8),
-
                 ...forecast.days.map((day) {
-                  return Card(
-                    child: ListTile(
-                      leading: const Icon(Icons.calendar_today),
-                      title: Text(day.date),
-                      trailing: Text('${day.min}° / ${day.max}°'),
+                  return Semantics(
+                    label:
+                        '${day.date}. Temperatura mínima ${day.min} grados. '
+                        'Temperatura máxima ${day.max} grados.',
+                    child: ExcludeSemantics(
+                      child: Card(
+                        child: ListTile(
+                          leading: const Icon(Icons.calendar_today),
+                          title: Text(day.date),
+                          trailing: Text('${day.min}°C / ${day.max}°C'),
+                        ),
+                      ),
                     ),
                   );
                 }),
