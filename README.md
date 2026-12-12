@@ -6,7 +6,7 @@ App en Flutter para buscar una ciudad y ver su clima actual y el pronóstico de 
 
 | Dato | Detalle |
 |---|---|
-| Nombre | John Rizzo Vaca |
+| Nombre | John William Rizzo Vaca |
 | Usuario de GitHub | [Jotiux](https://github.com/Jotiux) |
 | Asignatura | Programación para Dispositivos Móviles (Programación IV) |
 | Docente | Gregorio Cruz |
@@ -126,14 +126,16 @@ home: HomeScreen(darkMode: _darkMode, onThemeChanged: _changeTheme),
 
 | Compañero | Usuario de GitHub | Pull Request recibido |
 |---|---|---|
-| Ricardo Iñiguez | rinigueztn0505-cyber | Pendiente |
-| José Yépez | Santiago-1983 | Pendiente |
+| Ricardo Iñiguez | rinigueztn0505-cyber | [#1 Mejoras de accesibilidad y contraste](https://github.com/Jotiux/clima_app/pull/1) |
+| José Yépez | Santiago-1983 | [#4 Pull-to-refresh en el detalle del clima](https://github.com/Jotiux/clima_app/pull/4) |
+
+Al unir el PR #4 hubo un conflicto en `detail_screen.dart`, porque ese archivo también lo había cambiado el PR #1. Se resolvió dejando los dos cambios: la accesibilidad de Ricardo y el deslizar para actualizar de José.
 
 ## Uso de IA
 
-Se usó Gemini como apoyo para consultar información de sitios útiles para el proyecto (documentación de Flutter, pub.dev y la API de Open-Meteo) y para entender cómo funcionan algunas partes del código. El código fue escrito, probado y revisado por el autor, que puede explicarlo.
+Se usó Gemini como apoyo para consultar información de sitios útiles para el proyecto (documentación de Flutter, pub.dev y la API de Open-Meteo) y para entender cómo funcionan algunas partes del código.
 
 ## Enlaces
 
 - Repositorio: https://github.com/Jotiux/clima_app
-- APK: [Releases](https://github.com/Jotiux/clima_app/releases) (se publica en la versión final)
+- APK: [Descargar v1.0.0](https://github.com/Jotiux/clima_app/releases/tag/v1.0.0)
