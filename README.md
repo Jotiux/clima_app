@@ -138,4 +138,4 @@ Se usó Gemini como apoyo para consultar información de sitios útiles para el 
 ## Enlaces
 
 - Repositorio: https://github.com/Jotiux/clima_app
-- APK: [Descargar v1.0.0](https://github.com/Jotiux/clima_app/releases/tag/v1.0.0)
+- Video demo: [Ver en Google Drive](https://drive.google.com/file/d/146HKiSrYYcQ2o_7ORL_JAoJOZdNjlfvm/view?usp=sharing)
